@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+httpx
+beautifulsoup4
+openai
+sqlalchemy[asyncio]
+asyncpg
+slowapi
+pydantic
+python-dotenv
