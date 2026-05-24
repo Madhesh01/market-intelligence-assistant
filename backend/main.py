@@ -42,7 +42,7 @@ app.add_middleware(
 
 
 async def _analyze_generator(body: AnalyzeRequest, content_map: dict, failed_urls: list[str]):
-    extraction_task = asyncio.create_task(extract_insights(body.topics, content_map))
+    extraction_task = asyncio.create_task(extract_insights(content_map))
     narrative = ""
 
     try:
@@ -69,7 +69,7 @@ async def _analyze_generator(body: AnalyzeRequest, content_map: dict, failed_url
         Insight(theme=d["theme"], claim=d["claim"], source_url=d["source_url"])
         for d in insight_dicts
     ]
-    yield f"data: {json.dumps({'type': 'insights', 'insights': [i.model_dump() for i in placeholders], 'topics': body.topics, 'role': body.role, 'failed_urls': failed_urls})}\n\n"
+    yield f"data: {json.dumps({'type': 'insights', 'insights': [i.model_dump() for i in placeholders], 'topics': body.topics, 'role': body.role, 'urls': body.urls, 'failed_urls': failed_urls})}\n\n"
 
     # Stream verdicts one-by-one as each judge call resolves
     final_insights: list[Insight] = list(placeholders)
@@ -147,6 +147,7 @@ async def get_run(run_id: uuid.UUID):
         created_at=run.created_at,
         topics=run.topics,
         role=run.role,  # type: ignore[arg-type]
+        urls=run.urls or [],
         failed_urls=run.failed_urls or [],
         summary=run.summary or "",
         insights=[Insight(**i) for i in run.insights],

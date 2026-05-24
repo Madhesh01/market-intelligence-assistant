@@ -3,27 +3,27 @@ import { useState, useRef, useCallback } from 'react'
 const SAMPLES = [
   {
     topics: ['AI code completion', 'developer productivity', 'IDE integration'],
-    urls: 'https://github.blog/news-insights/product-news/github-copilot-in-the-age-of-ai/\nhttps://cursor.com/blog',
+    urls: 'https://github.blog/ai-and-ml/github-copilot/\nhttps://github.blog/ai-and-ml/github-copilot/under-the-hood-exploring-the-ai-models-powering-github-copilot/\nhttps://cursor.com/blog',
     role: 'pm',
   },
   {
     topics: ['CRM features', 'sales automation', 'HubSpot vs Salesforce'],
-    urls: 'https://www.hubspot.com/products/crm\nhttps://www.salesforce.com/crm/what-is-crm/',
+    urls: 'https://www.resonatehq.com/blog/hubspot-vs-salesforce-a-comprehensive-comparison\nhttps://prospeo.io/s/hubspot-vs-salesforce\nhttps://forecastio.ai/blog/hubspot-vs-salesforce',
     role: 'exec',
   },
   {
     topics: ['object storage pricing', 'zero egress fees', 'S3 alternative'],
-    urls: 'https://blog.cloudflare.com/r2-open-beta/\nhttps://aws.amazon.com/s3/pricing/',
+    urls: 'https://blog.cloudflare.com/r2-ga/\nhttps://aws.amazon.com/s3/pricing/\nhttps://www.digitalapplied.com/blog/cloudflare-r2-vs-aws-s3-comparison',
     role: 'pm',
   },
   {
     topics: ['project management', 'issue tracking', 'team workflow'],
-    urls: 'https://linear.app/blog\nhttps://www.atlassian.com/blog/jira',
+    urls: 'https://tech-insider.org/linear-vs-jira-2026/\nhttps://www.saaspricepulse.com/compare/linear-vs-jira\nhttps://monday.com/blog/rnd/linear-or-jira/',
     role: 'exec',
   },
   {
     topics: ['LLM API pricing', 'context window', 'model inference speed'],
-    urls: 'https://openai.com/api/pricing\nhttps://www.anthropic.com/pricing',
+    urls: 'https://www.cloudzero.com/blog/llm-api-pricing-comparison/\nhttps://www.morphllm.com/llm-api\nhttps://pecollective.com/blog/llm-pricing-comparison-2026/',
     role: 'pm',
   },
 ]

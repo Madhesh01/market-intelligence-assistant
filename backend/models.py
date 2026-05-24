@@ -27,6 +27,7 @@ class AnalyzeResponse(BaseModel):
     created_at: datetime
     topics: list[str]
     role: Literal["pm", "exec"]
+    urls: list[str] = []
     failed_urls: list[str]
     summary: Optional[str] = None
     insights: list[Insight]

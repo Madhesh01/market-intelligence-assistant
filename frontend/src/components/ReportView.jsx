@@ -10,10 +10,19 @@ function groupByTheme(insights) {
 }
 
 export default function ReportView({ result }) {
-  const { insights, failed_urls, topics, role, created_at } = result
-  const grouped = groupByTheme(insights)
+  const { insights, failed_urls, urls, topics, role, created_at } = result
 
-  const counts = insights.reduce((acc, i) => {
+  // Exec: top 5 supported/partial by confidence. PM: all insights.
+  const visibleInsights = role === 'exec'
+    ? [...insights]
+        .filter(i => i.verdict !== 'UNSUPPORTED')
+        .sort((a, b) => (b.confidence_score ?? 0) - (a.confidence_score ?? 0))
+        .slice(0, 5)
+    : insights
+
+  const grouped = groupByTheme(visibleInsights)
+
+  const counts = visibleInsights.reduce((acc, i) => {
     const v = i.verdict || 'UNKNOWN'
     acc[v] = (acc[v] || 0) + 1
     return acc
@@ -64,6 +73,34 @@ export default function ReportView({ result }) {
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--text-faint)' }}>{date}</span>
         </div>
       </div>
+
+      {/* Sources */}
+      {urls?.length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {urls.map(url => {
+            const domain = (() => { try { return new URL(url).hostname.replace('www.', '') } catch { return url } })()
+            return (
+              <a
+                key={url}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  fontFamily: 'var(--font-mono)', fontSize: 10,
+                  color: 'var(--text-faint)', background: 'var(--bg-raised)',
+                  border: '1px solid var(--border)', borderRadius: 4,
+                  padding: '3px 9px', textDecoration: 'none',
+                  transition: 'color .15s, border-color .15s',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.color = 'var(--accent)'; e.currentTarget.style.borderColor = 'var(--accent-border)' }}
+                onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-faint)'; e.currentTarget.style.borderColor = 'var(--border)' }}
+              >
+                {domain}
+              </a>
+            )
+          })}
+        </div>
+      )}
 
       {/* Section header */}
       {insights.length > 0 && (

@@ -52,12 +52,32 @@ async def _judge_one(insight_dict: dict, source_text: str) -> Insight:
             model=JUDGE_MODEL,
             messages=messages,
             stream=False,
+            response_format={
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "verdict",
+                    "strict": True,
+                    "schema": {
+                        "type": "object",
+                        "properties": {
+                            "verdict":          {"type": "string", "enum": ["SUPPORTED", "PARTIAL", "UNSUPPORTED"]},
+                            "confidence_score": {"type": "number"},
+                            "verdict_reason":   {"type": "string"},
+                        },
+                        "required": ["verdict", "confidence_score", "verdict_reason"],
+                        "additionalProperties": False,
+                    },
+                },
+            },
         )
         raw = resp.choices[0].message.content or ""
         verdict_data = _parse_verdict(raw)
+        raw_score = float(verdict_data.get("confidence_score", 0.0))
+        # Normalise: model sometimes returns 0–100 instead of 0.0–1.0
+        confidence = raw_score / 100.0 if raw_score > 1.0 else raw_score
         return base.model_copy(update={
             "verdict": verdict_data.get("verdict", "UNKNOWN"),
-            "confidence_score": float(verdict_data.get("confidence_score", 0.0)),
+            "confidence_score": round(confidence, 2),
             "verdict_reason": verdict_data.get("verdict_reason", ""),
         })
     except Exception as exc:
@@ -83,6 +103,10 @@ async def judge_stream(insight_dicts: list[dict], content_map: dict[str, str]):
 
     async def _run(i: int, item: dict) -> None:
         source = content_map.get(item.get("source_url", ""), "")
+        if not source:
+            # fallback: give judge all scraped content
+            source = "\n\n".join(content_map.values())
+        logger.info("JUDGE url=%s text_len=%d claim=%s", item.get("source_url", ""), len(source), item.get("claim", "")[:60])
         result = await _judge_one(item, source)
         await queue.put((i, result))
 

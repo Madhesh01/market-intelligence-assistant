@@ -59,6 +59,7 @@ export default function App() {
           setResult({
             topics: ev.topics,
             role: ev.role,
+            urls: ev.urls || [],
             failed_urls: ev.failed_urls,
             insights: ev.insights,
             run_id: null,
@@ -219,7 +220,7 @@ export default function App() {
                   <span style={{ fontStyle: 'italic', color: 'var(--text-muted)' }}>Grounded & Verified.</span>
                 </h1>
                 <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.7, maxWidth: 460 }}>
-                  Submit competitor URLs and focus topics. Every extracted claim is fact-checked against its source by a second model.
+                  Submit competitor URLs and focus topics. Claims are automatically extracted and verified against their sources.
                 </p>
               </div>
               <InputForm onSubmit={handleAnalyze} />
@@ -240,7 +241,7 @@ export default function App() {
                 </h2>
                 {(phase === 'done' || phase === 'judging') && result && (
                   <p style={{ fontFamily: 'var(--font-sans)', fontSize: 13, color: 'var(--text-muted)', marginTop: 6 }}>
-                    {result.insights.length} insight{result.insights.length !== 1 ? 's' : ''} extracted
+                    {result.insights.length} insight{result.insights.length !== 1 ? 's' : ''} extracted{result.role === 'exec' ? ' · top 5 shown' : ''}
                     {result.failed_urls?.length > 0 && (
                       <span style={{ color: 'var(--partial)', marginLeft: 8 }}>· {result.failed_urls.length} URL{result.failed_urls.length !== 1 ? 's' : ''} failed</span>
                     )}

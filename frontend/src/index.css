@@ -189,6 +189,7 @@ body {
 }
 .field-input::placeholder { color: var(--text-faint); }
 .field-input:focus { border-color: var(--accent); }
+.tag-input-wrap input::placeholder { color: var(--text-faint); }
 
 /* ── Submit button ────────────────────────────────────── */
 .btn-primary {

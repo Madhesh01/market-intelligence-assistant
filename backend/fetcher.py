@@ -8,17 +8,34 @@ from bs4 import BeautifulSoup
 logger = logging.getLogger(__name__)
 
 _TIMEOUT = httpx.Timeout(10.0)
-_STRIP_TAGS = {"script", "style", "nav", "footer", "header", "aside"}
-_MAX_CHARS = 12_000  # keep token usage predictable
+_STRIP_TAGS = {"script", "style", "nav", "footer", "header", "aside", "figure", "figcaption", "form", "iframe"}
+_GARBAGE_PATTERNS = (
+    "prepared by", "written by", "review date", "reviewed by",
+    "published by", "posted by", "all rights reserved",
+)
+_MAX_CHARS = 20_000  # ~5k tokens — enough for long articles
 
 
 def _clean_html(html: str) -> str:
     soup = BeautifulSoup(html, "html.parser")
+
+    # Remove unwanted tags
     for tag in soup.find_all(_STRIP_TAGS):
         tag.decompose()
+
     text = soup.get_text(separator="\n", strip=True)
-    # collapse excessive blank lines
-    lines = [ln for ln in text.splitlines() if ln.strip()]
+
+    # Filter garbage lines
+    lines = []
+    for ln in text.splitlines():
+        stripped = ln.strip()
+        if not stripped:
+            continue
+        low = stripped.lower()
+        if any(p in low for p in _GARBAGE_PATTERNS):
+            continue
+        lines.append(stripped)
+
     return "\n".join(lines)[:_MAX_CHARS]
 
 
