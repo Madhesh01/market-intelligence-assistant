@@ -73,8 +73,8 @@ export default function InputForm({ onSubmit }) {
   const isValid = topics.length > 0 && urls.trim().length > 0
 
   const roleOptions = [
-    { value: 'pm',   label: 'Product Manager', sub: 'Technical depth' },
-    { value: 'exec', label: 'Executive',        sub: '3–5 takeaways'  },
+    { value: 'pm',   label: 'Product Manager', sub: 'Full briefing · features & competitive signal' },
+    { value: 'exec', label: 'Executive',        sub: '3–5 strategic takeaways · ranked by confidence' },
   ]
 
   return (

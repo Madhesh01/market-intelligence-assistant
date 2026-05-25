@@ -135,3 +135,25 @@ Any OpenAI-compatible model can be substituted via env vars — no code changes 
 - **LLM-as-judge pattern** — a second independent model call evaluates each claim against raw scraped text, not against the narrative summary. This prevents the judge from rubber-stamping what the summariser said.
 - **asyncio.Queue for verdict streaming** — all judge calls fire concurrently; results are yielded to the browser as each resolves (first-done first-out), so the user sees verdicts stream in rather than waiting for all N to complete.
 - **Separate extraction call** — structured claim data is extracted directly from source content (not from the narrative), ensuring the judge always has a traceable `source_url` to verify against.
+
+---
+
+## Observability
+
+LangSmith tracing is built in. Every analysis run produces three named spans in LangSmith:
+
+| Span | Type | What it captures |
+|---|---|---|
+| `summarizer` | LLM | Full prompt, streamed output, token usage |
+| `extract-insights` | Chain → LLM | Source content input, raw JSON output, parsed claim count |
+| `judge-claim` (×N) | Chain → LLM | Claim + source text input, verdict + confidence output |
+
+To enable, add to your `.env`:
+
+```env
+LANGSMITH_TRACING=true
+LANGSMITH_API_KEY=<your_key>
+LANGSMITH_PROJECT=market-intelligence-assistant
+```
+
+Tracing is a no-op when `LANGSMITH_TRACING` is unset — no changes needed for local dev without a LangSmith account.

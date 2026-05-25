@@ -1,4 +1,6 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+// ?? (not ||) so empty string "" is a valid value — used in Docker where nginx
+// proxies /analyze, /runs etc. to the backend container (same-origin, no CORS needed)
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3000'
 
 export async function fetchRuns() {
   const res = await fetch(`${API_BASE}/runs`)

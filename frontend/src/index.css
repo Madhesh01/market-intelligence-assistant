@@ -4,33 +4,39 @@
 
 /* ── Theme tokens ─────────────────────────────────────── */
 :root {
-  --bg:             #F7F3ED;
+  /* Clean editorial light — crisp paper, ink-black type */
+  --bg:             #F2F1EE;
   --bg-raised:      #FFFFFF;
-  --bg-subtle:      #F0EAE0;
-  --border:         #E2D9CC;
-  --border-strong:  #C4B49A;
-  --text:           #1C1917;
-  --text-muted:     #78716C;
-  --text-faint:     #A8A29E;
-  --accent:         #B45309;
-  --accent-bg:      rgba(180,83,9,.08);
-  --accent-border:  rgba(180,83,9,.25);
+  --bg-subtle:      #EAEAE7;
+  --border:         #D8D5CF;
+  --border-strong:  #ABA59C;
+  --text:           #0D0C0A;
+  --text-muted:     #5A5650;
+  --text-faint:     #9A9590;
+  --accent:         #B84E04;
+  --accent-bg:      rgba(184,78,4,.07);
+  --accent-border:  rgba(184,78,4,.2);
 
-  --supported:        #166534;
-  --supported-bg:     rgba(22,101,52,.07);
-  --supported-border: rgba(22,101,52,.2);
+  /* Shadows — essential for light mode depth */
+  --shadow-sm:   0 1px 2px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
+  --shadow-card: 0 1px 3px rgba(0,0,0,.07), 0 2px 6px rgba(0,0,0,.04);
+  --shadow-panel:0 2px 8px rgba(0,0,0,.07), 0 1px 3px rgba(0,0,0,.05);
 
-  --partial:        #92400E;
-  --partial-bg:     rgba(146,64,14,.07);
-  --partial-border: rgba(146,64,14,.2);
+  --supported:        #1A6B3A;
+  --supported-bg:     rgba(26,107,58,.07);
+  --supported-border: rgba(26,107,58,.22);
 
-  --unsupported:        #991B1B;
-  --unsupported-bg:     rgba(153,27,27,.07);
-  --unsupported-border: rgba(153,27,27,.2);
+  --partial:        #9B4A10;
+  --partial-bg:     rgba(155,74,16,.07);
+  --partial-border: rgba(155,74,16,.22);
 
-  --unknown:        #57534E;
-  --unknown-bg:     rgba(87,83,78,.07);
-  --unknown-border: rgba(87,83,78,.2);
+  --unsupported:        #A51E1E;
+  --unsupported-bg:     rgba(165,30,30,.07);
+  --unsupported-border: rgba(165,30,30,.22);
+
+  --unknown:        #52504C;
+  --unknown-bg:     rgba(82,80,76,.07);
+  --unknown-border: rgba(82,80,76,.2);
 
   --font-serif: 'Libre Baskerville', Georgia, serif;
   --font-sans:  'DM Sans', system-ui, sans-serif;
@@ -52,6 +58,11 @@
   --accent:        #D97706;
   --accent-bg:     rgba(217,119,6,.1);
   --accent-border: rgba(217,119,6,.3);
+
+  /* No shadows in dark mode — borders do the work */
+  --shadow-sm:    none;
+  --shadow-card:  none;
+  --shadow-panel: none;
 
   --supported:        #4ADE80;
   --supported-bg:     rgba(74,222,128,.07);
@@ -84,6 +95,76 @@ body {
   transition: background 0.25s ease, color 0.25s ease;
 }
 
+/* ── Responsive ───────────────────────────────────────── */
+
+/* 2K+ — scale up */
+@media (min-width: 1920px) {
+  body { font-size: 16px; }
+  :root { --sidebar: 280px; }
+}
+
+/* Mobile sidebar drawer */
+@media (max-width: 768px) {
+  :root { --sidebar: 0px; }
+
+  .sidebar {
+    position: fixed !important;
+    top: 0; left: 0;
+    width: 280px !important;
+    height: 100%;
+    z-index: 200;
+    transform: translateX(-100%);
+    transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop {
+    display: block !important;
+  }
+  .mobile-header {
+    display: flex !important;
+  }
+  .report-content {
+    padding: 24px 20px 48px !important;
+  }
+  .idle-content {
+    padding: 32px 20px !important;
+  }
+}
+
+/* Tablet */
+@media (min-width: 769px) and (max-width: 1024px) {
+  :root { --sidebar: 220px; }
+  .report-content {
+    padding: 32px 32px 56px !important;
+  }
+}
+
+/* Sidebar backdrop — hidden on desktop */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 199;
+  backdrop-filter: blur(2px);
+}
+
+/* Mobile header bar — hidden on desktop */
+.mobile-header {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-raised);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+}
+
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
@@ -108,6 +189,10 @@ body {
 @keyframes pulseDot {
   0%, 100% { opacity: 1; transform: scale(1); }
   50%       { opacity: .6; transform: scale(.85); }
+}
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
 
 /* ── Utility classes ──────────────────────────────────── */
@@ -219,4 +304,10 @@ body {
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+/* ── Raised panels (streaming output, meta strip, etc.) ── */
+.panel-raised {
+  box-shadow: var(--shadow-panel);
 }

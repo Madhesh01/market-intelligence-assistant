@@ -3,6 +3,8 @@ import json
 import logging
 import re
 
+from langsmith import traceable
+
 from models import Insight
 from config import llm_client, JUDGE_MODEL
 
@@ -40,6 +42,7 @@ def _parse_verdict(text: str) -> dict:
     return json.loads(cleaned[start : end + 1])
 
 
+@traceable(name="judge-claim", run_type="chain")
 async def _judge_one(insight_dict: dict, source_text: str) -> Insight:
     base = Insight(
         theme=insight_dict["theme"],

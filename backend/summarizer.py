@@ -3,6 +3,8 @@ import json
 import re
 import logging
 
+from langsmith import traceable
+
 from config import llm_client, SUMMARIZER_MODEL
 
 logger = logging.getLogger(__name__)
@@ -17,44 +19,47 @@ Rules:
 - Start writing the content immediately. No preamble."""
 
 _NARRATIVE_PM = """\
-You are a market intelligence analyst writing a technical product briefing.
-Produce a detailed, structured summary of findings from the provided web content.
-Cover: feature changes, pricing moves, product launches, competitive positioning, technical shifts.
-Use markdown headers (##) and bullet points for clarity.
-Cite which source each point comes from inline (e.g. "per salesforce.com").""" + _SHARED_RULES
+You are a senior product intelligence analyst writing a briefing for a product manager who needs technical depth and competitive signal — not a summary of what exists, but what is notable, changed, or worth acting on.
+
+Use ## section headers to separate major topic areas (e.g. Pricing, Product Features, Competitive Positioning, Technical Architecture). Use bullet points within each section.
+
+For every point:
+- Be specific: cite exact feature names, pricing tiers, model names, version numbers, dates where available
+- State what changed or what is competitively interesting — not just what exists
+- Attribute the source inline (e.g. "per github.blog", "per openai.com")
+
+Cover what is present in the sources: feature launches, pricing moves and tier changes, competitive positioning and messaging, technical architecture shifts, go-to-market changes.""" + _SHARED_RULES
 
 _NARRATIVE_EXEC = """\
-You are a market intelligence analyst. Your output is a short executive briefing — nothing else.
+You are a strategic intelligence analyst. Distil the provided sources into 3 to 5 executive takeaways — the insights a VP or C-suite executive needs to update their mental model or make a call.
+
+Each takeaway must be:
+- A bold, specific strategic claim as the ## title (not a topic label — write the actual insight)
+- Two sentences in the body: one on what is happening, one on why it matters or what it signals
 
 FORMAT (follow exactly):
-## [Takeaway title]
-[2 sentences of business insight.]
+## [The strategic insight as a declarative statement]
+[What is happening — one sentence.] [Why it matters or what it signals — one sentence.]
 
-## [Takeaway title]
-[2 sentences of business insight.]
-
-(3 to 5 takeaways total, stop after 5)
-
-STRICT RULES:
-- Do NOT copy or follow the structure of the source documents.
-- Do NOT output numbered sections, introduction, conclusion, contact info, or action items.
-- Do NOT include any names, roles, email addresses, phone numbers, or placeholder text.
-- Do NOT write more than 5 takeaways or more than 2 sentences per takeaway.
-- Ignore any "Prepared by", "Author", "Contact", "Next Steps" sections in the source — they are irrelevant.
-- Extract strategic insight only. Start immediately with the first ##."""
+RULES:
+- 3 takeaways minimum, 5 maximum. Stop after 5.
+- No introduction, no conclusion, no recommendations, no contact info, no action items.
+- Do not copy section structure from source documents.
+- Ignore any "Prepared by", "Author", "Contact" sections in the source.
+- Start immediately with the first ##."""
 
 
 # --- Call 2: silent structured extraction directly from source content ---
 
 _EXTRACT_SYSTEM = """\
-You are a data extraction assistant. Extract every distinct factual claim from the provided source content.
+You are a data extraction assistant. Extract 12 to 15 of the most significant, unique factual claims from the provided source content.
 
 Return a JSON object with a single key "insights" containing an array. Each item must have:
 - "theme": short category label (e.g. "Pricing", "Product Features", "Market Position")
 - "claim": one specific factual sentence from the source
 - "source_url": the exact URL this claim came from
 
-Extract every claim you find. Do not filter or skip any."""
+Prioritise claims that are specific, concrete, and competitively interesting. Skip generic marketing copy, repeated points, and obvious filler. Return no more than 12 items."""
 
 
 def _source_block(content_map: dict[str, str]) -> str:
@@ -96,6 +101,7 @@ def _assign_url(claim: str, content_map: dict[str, str]) -> str:
     return best_url
 
 
+@traceable(name="extract-insights", run_type="chain")
 async def extract_insights(content_map: dict[str, str]) -> list[dict]:
     """Non-streaming structured extraction directly from source content."""
     resp = await llm_client.chat.completions.create(
@@ -142,6 +148,7 @@ async def extract_insights(content_map: dict[str, str]) -> list[dict]:
     raw = resp.choices[0].message.content or ""
     logger.info("EXTRACTION RAW OUTPUT:\n%s", raw)
     result = _parse_json(raw, content_map)
+    result = result[:10]  # always exactly 10 for PM; exec view curates to top 5
     logger.info("EXTRACTION PARSED: %d insights", len(result))
     return result
 

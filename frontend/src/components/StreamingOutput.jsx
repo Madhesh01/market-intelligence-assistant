@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 
 /* ── Inline markdown: bold, italic, code ── */
 function Inline({ text }) {
@@ -34,9 +33,9 @@ function Markdown({ text, isStreaming }) {
     if (!listItems.length) return
     const Tag = listOrdered ? 'ol' : 'ul'
     out.push(
-      <Tag key={key++} style={{ margin: '8px 0 8px 22px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <Tag key={key++} style={{ margin: '4px 0 4px 18px', display: 'flex', flexDirection: 'column', gap: 2 }}>
         {listItems.map((item, j) => (
-          <li key={j} style={{ fontFamily: 'var(--font-serif)', fontSize: 15, lineHeight: 1.85, color: 'var(--text)' }}>
+          <li key={j} style={{ fontFamily: 'var(--font-serif)', fontSize: 15, lineHeight: 1.65, color: 'var(--text)' }}>
             <Inline text={item} />
           </li>
         ))}
@@ -51,34 +50,34 @@ function Markdown({ text, isStreaming }) {
 
     if (/^#{4}\s/.test(line)) {
       flush()
-      out.push(<h4 key={key++} style={{ fontFamily: 'var(--font-serif)', fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '18px 0 4px', textTransform: 'uppercase', letterSpacing: '.04em' }}><Inline text={line.replace(/^#{4}\s/, '')} /></h4>)
+      out.push(<h4 key={key++} style={{ fontFamily: 'var(--font-serif)', fontSize: 14, fontWeight: 700, color: 'var(--text)', margin: '10px 0 2px', textTransform: 'uppercase', letterSpacing: '.04em' }}><Inline text={line.replace(/^#{4}\s/, '')} /></h4>)
     } else if (/^#{3}\s/.test(line)) {
       flush()
-      out.push(<h3 key={key++} style={{ fontFamily: 'var(--font-serif)', fontSize: 16, fontWeight: 700, color: 'var(--text)', margin: '22px 0 6px', lineHeight: 1.3 }}><Inline text={line.replace(/^#{3}\s/, '')} /></h3>)
+      out.push(<h3 key={key++} style={{ fontFamily: 'var(--font-serif)', fontSize: 16, fontWeight: 700, color: 'var(--text)', margin: '12px 0 3px', lineHeight: 1.3 }}><Inline text={line.replace(/^#{3}\s/, '')} /></h3>)
     } else if (/^#{2}\s/.test(line)) {
       flush()
-      out.push(<h2 key={key++} style={{ fontFamily: 'var(--font-serif)', fontSize: 19, fontWeight: 700, color: 'var(--text)', margin: '28px 0 8px', lineHeight: 1.3 }}><Inline text={line.replace(/^#{2}\s/, '')} /></h2>)
+      out.push(<h2 key={key++} style={{ fontFamily: 'var(--font-serif)', fontSize: 19, fontWeight: 700, color: 'var(--text)', margin: '16px 0 4px', lineHeight: 1.3 }}><Inline text={line.replace(/^#{2}\s/, '')} /></h2>)
     } else if (/^#{1}\s/.test(line)) {
       flush()
-      out.push(<h1 key={key++} style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 700, color: 'var(--text)', margin: '32px 0 10px', lineHeight: 1.2 }}><Inline text={line.replace(/^#{1}\s/, '')} /></h1>)
-    } else if (/^[-*] /.test(line)) {
+      out.push(<h1 key={key++} style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 700, color: 'var(--text)', margin: '18px 0 5px', lineHeight: 1.2 }}><Inline text={line.replace(/^#{1}\s/, '')} /></h1>)
+    } else if (/^[ \t]*[-*] /.test(line)) {
       if (listOrdered) flush()
       listOrdered = false
-      listItems.push(line.slice(2))
-    } else if (/^\d+\. /.test(line)) {
+      listItems.push(line.replace(/^[ \t]*[-*] /, ''))
+    } else if (/^[ \t]*\d+\. /.test(line)) {
       if (!listOrdered) flush()
       listOrdered = true
-      listItems.push(line.replace(/^\d+\. /, ''))
+      listItems.push(line.replace(/^[ \t]*\d+\. /, ''))
     } else if (/^---+$/.test(line.trim())) {
       flush()
-      out.push(<hr key={key++} style={{ border: 'none', borderTop: '1px solid var(--border)', margin: '18px 0' }} />)
+      out.push(<hr key={key++} style={{ border: 'none', borderTop: '1px solid var(--border)', margin: '10px 0' }} />)
     } else if (line.trim() === '') {
       flush()
-      if (out.length) out.push(<div key={key++} style={{ height: 8 }} />)
+      if (out.length) out.push(<div key={key++} style={{ height: 4 }} />)
     } else {
       flush()
       out.push(
-        <p key={key++} style={{ fontFamily: 'var(--font-serif)', fontSize: 15, lineHeight: 1.9, color: 'var(--text)' }}>
+        <p key={key++} style={{ fontFamily: 'var(--font-serif)', fontSize: 15, lineHeight: 1.75, color: 'var(--text)' }}>
           <Inline text={line} />
           {last && isStreaming && (
             <span style={{ display: 'inline-block', width: 2, height: 16, background: 'var(--accent)', marginLeft: 3, verticalAlign: 'text-bottom', borderRadius: 1, animation: 'cursorBlink 1.1s step-end infinite' }} />
@@ -102,18 +101,10 @@ function Markdown({ text, isStreaming }) {
 
 /* ── Component ── */
 export default function StreamingOutput({ text, isStreaming }) {
-  const bodyRef = useRef(null)
-
-  useEffect(() => {
-    if (isStreaming && bodyRef.current) {
-      bodyRef.current.scrollTop = bodyRef.current.scrollHeight
-    }
-  }, [text, isStreaming])
-
-  const wordCount = text.trim().split(/\s+/).filter(Boolean).length
+  const wordCount = text ? text.trim().split(/\s+/).filter(Boolean).length : 0
 
   return (
-    <div className="fade-in" style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden', background: 'var(--bg-raised)' }}>
+    <div className="fade-in panel-raised" style={{ border: '1px solid var(--border)', borderRadius: 8, overflow: 'hidden', background: 'var(--bg-raised)' }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 22px', borderBottom: '1px solid var(--border)', background: 'var(--bg-subtle)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -131,8 +122,8 @@ export default function StreamingOutput({ text, isStreaming }) {
         )}
       </div>
 
-      {/* Body */}
-      <div ref={bodyRef} style={{ padding: '28px 32px', minHeight: 200, maxHeight: '65vh', overflowY: 'auto' }}>
+      {/* Body — no max-height; content flows in the page scroll */}
+      <div style={{ padding: '28px 32px', minHeight: 200 }}>
         {text
           ? <Markdown text={text} isStreaming={isStreaming} />
           : <span style={{ display: 'inline-block', width: 2, height: 16, background: 'var(--accent)', borderRadius: 1, animation: 'cursorBlink 1.1s step-end infinite' }} />
